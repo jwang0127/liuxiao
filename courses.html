@@ -238,9 +238,18 @@ header{padding:12px 0}.brand{font-size:29px}nav{gap:25px;font-size:15px}
 }
 
 
-@media screen and (min-width:1050px){.map{max-width:1080px}}@media(max-width:700px){header nav a:nth-child(3){display:none}}@media(max-width:365px){header nav{gap:10px;font-size:13px}}</style></head>
+@media screen and (min-width:1050px){.map{max-width:1080px}}
+[hidden]{display:none!important}
+header{border:none;width:90%;max-width:1120px;padding:20px 0;color:#241e21}
+header .brand{font:600 30px/1.1 var(--title);color:#211e24;display:flex;gap:12px;align-items:center}
+header nav a[aria-current]{color:#b61720}
+header nav{gap:34px}
+header nav a:last-child{border-bottom:2px solid #c61d27;padding:6px 0;color:#ae111c;font-weight:600}
+@media(max-width:700px){header{padding:14px 0}header .brand{font-size:21px;gap:6px}header svg{width:26px;height:26px}header nav{font-size:13px;gap:15px}header nav a:nth-child(3){display:none}}
+@media(max-width:375px){header nav{gap:9px;font-size:12px}header .brand{font-size:19px}}
+</style></head>
 <body id="top">
-<header><a class="brand" href="./">刘晓</a><nav><a href="./">个人简介</a><a href="./#clients">服务客户</a><a href="./#courses">主讲课程</a><a href="courses.html" aria-current="page">选课中心</a></nav></header><style>
+<header><a class="brand" href="./"><svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true"><path fill="#BC1F27" d="M0 0h40v40H0z"/><g stroke="#fff" stroke-width="1.7"><path d="M7 10c6 0 10 2 13 5 3-3 7-5 13-5v19c-6 0-10 1-13 4-3-3-7-4-13-4zM20 15v18"/><path d="M11 16c2 0 4 1 6 2m-6 3c2 0 4 1 6 2m6-5c2-1 4-2 6-2m-6 7c2-1 4-2 6-2"/></g></svg>刘晓</a><nav><a href="./#clients">服务客户</a><a href="./#classes">按班型选课</a><a href="./#courses">课程脑图</a><a href="courses.html" aria-current="page">选课中心</a></nav></header><style>
 main{max-width:940px;padding:40px 0;font:16px/1.75 var(--ui)}
 h1{font:600 34px/1.45 var(--title);color:var(--plum);letter-spacing:.04em}
 .find{display:flex;border-bottom:2px solid var(--plum);background:#faf7f7;margin:23px 0 9px}
@@ -278,7 +287,7 @@ main{padding:26px 0;font-size:15px}h1{font-size:27px}
 <main>
 <div class="topline"><h1>选课中心</h1><button id="saved" aria-pressed="false">备选清单</button></div>
 <div class="find"><input id="query" type="search" aria-label="搜索课程" maxlength="100" placeholder="搜索课名、培训对象或主题"><button id="clear">清空</button></div>
-<div class="suggest">试试　<button>人力</button><button>压力</button><button>女性</button><button>跨部门</button><button>新任主管</button></div>
+<div class="suggest">常用主题　<button>人力</button><button>压力</button><button>女性</button><button>跨部门</button><button>新任主管</button><button>选人</button><button>时间管理</button></div>
 <div class="filters">
 <select aria-label="课程系列" id="group"><option value="">全部系列</option><option value="0">领导力塑造</option><option value="1">团队管理</option><option value="2">选育用留</option><option value="3">个人能力</option></select>
 <select aria-label="培训时长" id="days"><option value="">全部时长</option><option value="1">1 天</option><option value="2">2 天</option><option value="3">3 天</option></select>
@@ -296,6 +305,7 @@ const groups={新人:[1,6,11,12,13,14,15,16,17,18,19,25,26,28,29,30],干部:[2,4
 const categories=['领导力塑造','团队管理','选育用留','个人能力'],colors=['#b31f26','#15675b','#994412','#445687'];
 let selected=new Set(),only=url.searchParams.has('list');
 try{selected=new Set(only?url.searchParams.get('list').split(',').map(Number).filter(n=>courses.some(c=>c.id===n)):JSON.parse(localStorage.getItem('liuxiao27')||'[]'))}catch{}
+if(groups[url.searchParams.get('role')])who.value=url.searchParams.get('role')
 q.value=url.searchParams.get('q')||'';
 const words=[['人力资源管理','人力资源','人力','hr','人事管理','人事','人资'],['女职工','女性领导力','女干部','女性','女领导','女经理','妇女','巾帼','女员工','三八节'],['压力管理','压力','职工心理','心理压力','心理健康','情绪管理','心理调适','减压','抗压','解压','情绪疏导','舒压'],['跨部门','跨部门协作','跨部门沟通','部门协同','部门协作'],['新任主管','新任经理','新晋主管','新任干部','新经理','新晋管理者'],['汇报','述职','汇报工作','向上汇报'],['情境领导','情景领导'],['内训师','讲师','ttt'],['00后','年轻人','代际','新生代'],['选人','招聘','面试'],['绩效考核','绩效','考核'],['工资','薪资','薪酬'],['电影','影片','大片']];
 const norm=s=>s.toLowerCase().replace(/[\s，“”‘’、—？！《》]/g,'');
@@ -342,7 +352,7 @@ function render(){
  add.onclick=()=>{if(on)selected.delete(c.id);else selected.add(c.id);try{localStorage.setItem('liuxiao27',JSON.stringify([...selected]))}catch{}render();sync()}
  container.append(el)
  }}
-function sync(){let u=new URL(location.href);u.search='';if(only)u.searchParams.set('list',[...selected].join(','));if(q.value)u.searchParams.set('q',q.value);try{history.replaceState(null,'',u)}catch{}}
+function sync(){let u=new URL(location.href);u.search='';if(only)u.searchParams.set('list',[...selected].join(','));if(q.value)u.searchParams.set('q',q.value);if(who.value)u.searchParams.set('role',who.value);try{history.replaceState(null,'',u)}catch{}}
 function reset(){q.value='';g.value='';d.value='';who.value='';render();sync()}
 $('reset').onclick=reset;$('all').onclick=()=>{only=false;reset()}
 $('clear').onclick=()=>{q.value='';q.focus();render();sync()}
